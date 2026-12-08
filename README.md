@@ -61,7 +61,7 @@ npm run build
 План по боту «Дневник тренировок» (`@training_d1ary_bot`):
 
 1. Откройте [@BotFather](https://t.me/BotFather) в Telegram.
-2. Выполните `/newbot`, укажите название **Дневник тренировок** и username `@workout_diary_tg_bot` (если занят — попробуйте резервные варианты из плана: `@my_workout_diary_tg_bot`, `@diary_workouts_tg_bot`).
+2. Выполните `/newbot`, укажите название **Дневник тренировок** и username `@training_d1ary_bot` (если занят — попробуйте резервные варианты из плана: `@my_workout_diary_tg_bot`, `@diary_workouts_tg_bot`).
 3. Дождитесь публикации приложения на GitHub Pages и скопируйте его HTTPS-адрес.
 4. В BotFather выполните `/setmenubutton`, выберите бота, введите название кнопки (например, «Тренировки») и URL приложения.
 5. Откройте бота и запустите мини-приложение кнопкой меню.
