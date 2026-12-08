@@ -58,7 +58,7 @@ npm run build
 
 ## Подключение Telegram-бота
 
-План по боту «Дневник тренировок» (`@workout_diary_tg_bot`):
+План по боту «Дневник тренировок» (`@training_d1ary_bot`):
 
 1. Откройте [@BotFather](https://t.me/BotFather) в Telegram.
 2. Выполните `/newbot`, укажите название **Дневник тренировок** и username `@workout_diary_tg_bot` (если занят — попробуйте резервные варианты из плана: `@my_workout_diary_tg_bot`, `@diary_workouts_tg_bot`).
