@@ -15,37 +15,38 @@ export function WorkoutCard({ workout, onOpen, onRepeat }: WorkoutCardProps) {
   const preview = workout.exercises.slice(0, 3).map((exercise) => exercise.name).join(', ');
 
   return (
-    <article className="surface-strong rounded-3xl px-4 py-3.5">
-      <div className="flex items-start gap-2">
-        <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-left">
-          <span className="block font-bold capitalize">{formatDate(workout.date)}</span>
-          <span className="hint-text mt-0.5 block text-sm">
-            {workout.exercises.length} упр. · {setsCount} подход.· {workout.exercises.length === 0 ? 'пустая' : ''}
-            {volume > 0 ? ` · объём ${formatNumber(volume)} кг` : ''}
+    <article className="flex items-start gap-2 py-4">
+      <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-left">
+        <span className="block text-[15px] font-semibold capitalize leading-snug">
+          {formatDate(workout.date)}
+        </span>
+        <span className="hint-text mt-1 block text-[13px] leading-snug">
+          {workout.exercises.length} упр. · {setsCount} подход.
+          {workout.exercises.length === 0 ? ' · пустая' : ''}
+          {volume > 0 ? ` · объём ${formatNumber(volume)} кг` : ''}
+        </span>
+        {preview ? <span className="mt-1.5 block truncate text-sm">{preview}</span> : null}
+        {workout.comment ? (
+          <span className="hint-text mt-1 block truncate text-sm">{workout.comment}</span>
+        ) : null}
+        {workout.exercises.length > 0 && workout.exercises[0] ? (
+          <span className="hint-text mt-1.5 block truncate text-xs">
+            {setsSummary(workout.exercises[0])}
           </span>
-          {preview ? <span className="mt-1 block truncate text-sm">{preview}</span> : null}
-          {workout.comment ? <span className="hint-text mt-1 block truncate text-sm">{workout.comment}</span> : null}
-        </button>
-        <button
-          type="button"
-          aria-label="Повторить тренировку в новой дате"
-          title="Повторить тренировку"
-          onClick={() => {
-            hapticLight();
-            onRepeat();
-          }}
-          className="surface flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
-        >
-          <Copy size={18} />
-        </button>
-      </div>
-      {workout.exercises.length > 0 ? (
-        <button type="button" onClick={onOpen} className="mt-2 w-full text-left">
-          <span className="hint-text block truncate text-xs">
-            {workout.exercises[0] ? setsSummary(workout.exercises[0]) : ''}
-          </span>
-        </button>
-      ) : null}
+        ) : null}
+      </button>
+      <button
+        type="button"
+        aria-label="Повторить тренировку в новой дате"
+        title="Повторить тренировку"
+        onClick={() => {
+          hapticLight();
+          onRepeat();
+        }}
+        className="hint-text -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+      >
+        <Copy size={18} />
+      </button>
     </article>
   );
 }

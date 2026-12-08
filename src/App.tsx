@@ -8,8 +8,8 @@ import {
   Dumbbell,
   Flame,
   Home,
-  Layers,
   Pencil,
+  Play,
   Plus,
   Scale,
   Search,
@@ -20,7 +20,14 @@ import {
 import { ExerciseForm, type ExerciseFormValues } from './components/ExerciseForm';
 import { WorkoutCalendar } from './components/WorkoutCalendar';
 import { WorkoutCard } from './components/WorkoutCard';
-import { ConfirmDialog, EmptyState, Modal, PrimaryButton, Segmented } from './components/ui';
+import {
+  ConfirmDialog,
+  EmptyState,
+  Modal,
+  PrimaryButton,
+  SectionHeader,
+  Segmented,
+} from './components/ui';
 import { MUSCLE_GROUPS, inputTypeLabel, seedExercises } from './data/exercises';
 import {
   addDaysISO,
@@ -555,7 +562,7 @@ export default function App() {
               />
             </label>
 
-            <div className="mt-4 space-y-2.5">
+            <div className="workout-list section-separator mt-2">
           {filteredHistory.length === 0 ? (
             <EmptyState
               title={sortedWorkouts.length === 0 ? 'Тренировок пока нет' : 'Ничего не найдено'}
@@ -804,27 +811,32 @@ export default function App() {
   } else {
     content = (
       <main className="mx-auto w-full max-w-md px-4 pb-28 pt-5">
-        <header>
+        <header className="pt-1">
           <p className="hint-text text-sm capitalize">{formatDate(today)}</p>
-          <div className="mt-1 flex items-center justify-between gap-3">
-            <h1 className="text-2xl font-bold">Дневник тренировок</h1>
+          <div className="mt-1 flex items-start justify-between gap-3">
+            <h1 className="min-w-0 text-[28px] font-semibold leading-tight tracking-[-0.02em]">
+              Дневник тренировок
+            </h1>
             {streak > 0 ? (
-              <span className="surface flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-sm font-bold">
-                <Flame size={16} className="text-orange-500" /> {streak}
+              <span
+                className="hint-text flex shrink-0 items-center gap-1 pt-2 text-sm font-medium"
+                title={`Серия тренировок: ${streak} дн.`}
+              >
+                <Flame size={15} className="text-orange-500/80" /> {streak}
               </span>
             ) : null}
           </div>
         </header>
 
-        <section className="surface-strong mt-4 rounded-3xl p-4">
+        <section className="mt-8" aria-label="Сегодняшняя тренировка">
           {todayWorkout ? (
             <>
-              <h2 className="font-bold">Сегодняшняя тренировка уже создана</h2>
-              <p className="hint-text mt-1 text-sm">
+              <h2 className="text-[21px] font-semibold leading-snug">Сегодняшняя тренировка уже создана</h2>
+              <p className="hint-text mt-1.5 text-sm leading-relaxed">
                 {todayWorkout.exercises.length} упражнений · можно продолжить с того же места.
               </p>
               <PrimaryButton
-                className="mt-3 w-full"
+                className="mt-5 min-h-12 w-full text-base"
                 onClick={() => setScreen({ name: 'workout', workoutId: todayWorkout.id })}
               >
                 Продолжить тренировку
@@ -832,11 +844,11 @@ export default function App() {
             </>
           ) : (
             <>
-              <h2 className="font-bold">Готовы к тренировке?</h2>
-              <p className="hint-text mt-1 text-sm leading-relaxed">
+              <h2 className="text-[21px] font-semibold leading-snug">Готовы к тренировке?</h2>
+              <p className="hint-text mt-1.5 text-sm leading-relaxed">
                 Выберите упражнения и записывайте повторения, вес или плитки для каждого подхода.
               </p>
-              <PrimaryButton className="mt-3 w-full" onClick={() => createWorkout()}>
+              <PrimaryButton className="mt-5 min-h-12 w-full text-base" onClick={() => createWorkout()}>
                 <Plus size={19} /> Начать тренировку
               </PrimaryButton>
             </>
@@ -848,36 +860,27 @@ export default function App() {
                 hapticLight();
                 repeatWorkout(latestForRepeat);
               }}
-              className="surface mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 font-semibold"
+              className="accent-text flex min-h-11 w-full items-center justify-center gap-2 text-[15px] font-medium"
             >
-              <Copy size={17} /> Повторить последнюю тренировку
+              <Copy size={16} /> Повторить последнюю тренировку
             </button>
           ) : null}
         </section>
 
-        <section className="mt-6" aria-label="Шаблоны тренировок">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base font-bold">
-              <Layers size={18} /> Шаблоны
-            </h2>
-            {data.templates.length > 0 ? (
-              <button
-                type="button"
-                onClick={() => setScreen({ name: 'templates' })}
-                className="accent-text flex min-h-9 items-center gap-0.5 px-2 text-sm font-semibold"
-              >
-                Все <ChevronRight size={16} />
-              </button>
-            ) : null}
-          </div>
+        <section className="mt-10" aria-label="Шаблоны тренировок">
+          <SectionHeader
+            title="Шаблоны"
+            actionLabel={data.templates.length > 0 ? 'Все' : undefined}
+            onAction={() => setScreen({ name: 'templates' })}
+          />
           {data.templates.length === 0 ? (
             <button
               type="button"
               onClick={() => setScreen({ name: 'templates' })}
-              className="surface-strong flex min-h-14 w-full items-center justify-between gap-3 rounded-3xl px-4 text-left"
+              className="section-separator flex min-h-14 w-full items-center justify-between gap-3 py-3 text-left"
             >
-              <span>
-                <span className="block font-semibold">Создать шаблон тренировки</span>
+              <span className="min-w-0">
+                <span className="block text-[15px] font-medium">Создать шаблон тренировки</span>
                 <span className="hint-text mt-0.5 block text-sm">
                   Программа, которую можно начинать в один тап
                 </span>
@@ -885,25 +888,41 @@ export default function App() {
               <ChevronRight size={19} className="hint-text shrink-0" />
             </button>
           ) : (
-            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+            <div className="workout-list section-separator">
               {data.templates.map((template) => {
                 const preview = template.items
                   .slice(0, 3)
-                  .map((item) => data.exercises.find((exercise) => exercise.id === item.exerciseId)?.name ?? 'Упражнение')
+                  .map(
+                    (item) =>
+                      data.exercises.find((exercise) => exercise.id === item.exerciseId)?.name ??
+                      'Упражнение',
+                  )
                   .join(', ');
                 return (
-                  <article
-                    key={template.id}
-                    className="surface-strong flex w-60 shrink-0 flex-col rounded-3xl p-4"
-                  >
-                    <h3 className="truncate font-bold">{template.name}</h3>
-                    <p className="hint-text mt-1 text-xs">
-                      {template.items.length} упражнений · {templateSetsTotal(template)} подходов
-                    </p>
-                    <p className="hint-text mt-2 line-clamp-2 min-h-10 text-sm">{preview}</p>
-                    <PrimaryButton className="mt-3 w-full" onClick={() => useTemplate(template)}>
-                      Начать
-                    </PrimaryButton>
+                  <article key={template.id} className="flex items-center gap-2 py-3.5">
+                    <button
+                      type="button"
+                      onClick={() => useTemplate(template)}
+                      className="min-w-0 flex-1 text-left"
+                      aria-label={`Начать тренировку по шаблону ${template.name}`}
+                    >
+                      <span className="block truncate text-[15px] font-medium">{template.name}</span>
+                      <span className="hint-text mt-1 block text-[13px]">
+                        {template.items.length} упражнений · {templateSetsTotal(template)} подходов
+                      </span>
+                      {preview ? (
+                        <span className="hint-text mt-1 block truncate text-[13px]">{preview}</span>
+                      ) : null}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => useTemplate(template)}
+                      aria-label={`Начать тренировку по шаблону ${template.name}`}
+                      title="Начать тренировку"
+                      className="surface flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+                    >
+                      <Play size={17} className="ml-0.5" />
+                    </button>
                   </article>
                 );
               })}
@@ -911,60 +930,63 @@ export default function App() {
           )}
         </section>
 
-        <section className="mt-3 grid grid-cols-3 gap-2" aria-label="Статистика">
-          <div className="surface-strong rounded-3xl px-3 py-3 text-center">
-            <p className="text-xl font-bold">{data.workouts.length}</p>
-            <p className="hint-text mt-0.5 text-xs font-semibold uppercase tracking-wide">Всего</p>
+        <section
+          className="section-separator mt-8 grid grid-cols-3 border-b py-4"
+          style={{ borderBottomColor: 'var(--tg-separator)' }}
+          aria-label="Статистика"
+        >
+          <div className="px-2 text-center">
+            <p className="text-xl font-semibold tabular-nums">{data.workouts.length}</p>
+            <p className="hint-text mt-0.5 text-xs">Всего</p>
           </div>
-          <div className="surface-strong rounded-3xl px-3 py-3 text-center">
-            <p className="text-xl font-bold">{weekCount}</p>
-            <p className="hint-text mt-0.5 text-xs font-semibold uppercase tracking-wide">За 7 дней</p>
+          <div className="px-2 text-center">
+            <p className="text-xl font-semibold tabular-nums">{weekCount}</p>
+            <p className="hint-text mt-0.5 text-xs">За 7 дней</p>
           </div>
-          <div className="surface-strong rounded-3xl px-3 py-3 text-center">
-            <p className="text-xl font-bold">{streak}</p>
-            <p className="hint-text mt-0.5 text-xs font-semibold uppercase tracking-wide">Серия, дн.</p>
+          <div className="px-2 text-center">
+            <p className="text-xl font-semibold tabular-nums">{streak}</p>
+            <p className="hint-text mt-0.5 text-xs">Серия, дн.</p>
           </div>
         </section>
 
-        <section className="surface-strong mt-3 flex items-center gap-3 rounded-3xl p-4" aria-label="Вес тела">
-          <span className="surface flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
-            <Scale size={20} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="font-bold">Вес тела</h2>
-            {latestBodyWeight ? (
-              <p className="hint-text mt-0.5 truncate text-sm">
-                {formatNumber(latestBodyWeight.weightKg)} кг · {formatDate(latestBodyWeight.date)}
-                {latestBodyWeightDelta !== null
-                  ? ` · ${latestBodyWeightDelta > 0 ? '+' : latestBodyWeightDelta < 0 ? '−' : ''}${
-                      latestBodyWeightDelta === 0 ? '0' : formatNumber(Math.abs(latestBodyWeightDelta))
-                    } кг`
-                  : ''}
-              </p>
-            ) : (
-              <p className="hint-text mt-0.5 text-sm">Добавьте первое измерение и следите за прогрессом</p>
-            )}
-          </div>
+        <section aria-label="Вес тела">
           <button
             type="button"
             onClick={() => setScreen({ name: 'body-weight' })}
-            className="surface flex min-h-10 shrink-0 items-center gap-1 rounded-xl px-3 text-sm font-semibold"
+            className="flex min-h-14 w-full items-center gap-3 py-3 text-left"
           >
-            Открыть <ChevronRight size={16} />
+            <Scale size={20} className="hint-text shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-medium">Вес тела</span>
+              {latestBodyWeight ? (
+                <span className="hint-text mt-0.5 block truncate text-sm">
+                  {formatNumber(latestBodyWeight.weightKg)} кг · {formatDate(latestBodyWeight.date)}
+                  {latestBodyWeightDelta !== null
+                    ? ` · ${latestBodyWeightDelta > 0 ? '+' : latestBodyWeightDelta < 0 ? '−' : ''}${
+                        latestBodyWeightDelta === 0
+                          ? '0'
+                          : formatNumber(Math.abs(latestBodyWeightDelta))
+                      } кг`
+                    : ''}
+                </span>
+              ) : (
+                <span className="hint-text mt-0.5 block text-sm">
+                  Добавьте первое измерение и следите за прогрессом
+                </span>
+              )}
+            </span>
+            <span className="accent-text flex shrink-0 items-center gap-0.5 text-sm font-medium">
+              Открыть <ChevronRight size={16} />
+            </span>
           </button>
         </section>
 
-        <div className="mb-2 mt-6 flex items-center justify-between">
-          <h2 className="text-base font-bold">Последние тренировки</h2>
-          {sortedWorkouts.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => setScreen({ name: 'history' })}
-              className="accent-text min-h-9 px-2 text-sm font-semibold"
-            >
-              Все
-            </button>
-          ) : null}
+        <div className="mt-10">
+          <SectionHeader
+            title="Последние тренировки"
+            actionLabel={sortedWorkouts.length > 0 ? 'Все' : undefined}
+            onAction={() => setScreen({ name: 'history' })}
+          />
         </div>
 
         {sortedWorkouts.length === 0 ? (
@@ -978,7 +1000,7 @@ export default function App() {
             }
           />
         ) : (
-          <div className="space-y-2.5">
+          <div className="workout-list section-separator">
             {sortedWorkouts.slice(0, 5).map((workout) => (
               <WorkoutCard
                 key={workout.id}
@@ -1004,7 +1026,7 @@ export default function App() {
       {showBottomNav ? (
         <nav
           aria-label="Основная навигация"
-          className="surface-strong fixed inset-x-0 bottom-0 z-40 border-x-0 border-b-0"
+          className="bottom-nav fixed inset-x-0 bottom-0 z-40"
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
           <div className="mx-auto grid w-full max-w-md grid-cols-4 px-2 py-1.5">
@@ -1020,7 +1042,7 @@ export default function App() {
                     setScreen({ name: item.screen } as Screen);
                   }}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold ${
+                  className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium ${
                     active ? 'accent-text' : 'hint-text'
                   }`}
                 >

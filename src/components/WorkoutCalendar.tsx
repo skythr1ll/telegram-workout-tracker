@@ -146,7 +146,7 @@ export function WorkoutCalendar({
             </PrimaryButton>
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="workout-list section-separator">
             {selectedWorkouts.map((workout) => (
               <WorkoutCard
                 key={workout.id}

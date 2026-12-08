@@ -17,9 +17,9 @@ export function Modal({ title, children, onClose }: ModalProps) {
         className="absolute inset-0 cursor-default"
         onClick={onClose}
       />
-      <div className="sheet-in surface-strong relative flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-3xl shadow-2xl sm:rounded-3xl">
+      <div className="sheet-in surface-strong relative flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-[20px] shadow-2xl sm:rounded-[20px]">
         <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">
-          <h2 className="text-lg font-bold">{title}</h2>
+          <h2 className="text-lg font-semibold">{title}</h2>
           <button
             type="button"
             aria-label="Закрыть окно"
@@ -27,7 +27,7 @@ export function Modal({ title, children, onClose }: ModalProps) {
               hapticLight();
               onClose();
             }}
-            className="surface flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+            className="surface flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
           >
             <X size={19} />
           </button>
@@ -109,8 +109,8 @@ export function Segmented<T extends string>({ value, options, onChange, ariaLabe
               hapticLight();
               onChange(option.value);
             }}
-            className={`min-h-10 rounded-lg px-2 text-sm font-semibold transition ${
-              active ? 'accent-bg shadow' : ''
+            className={`min-h-10 rounded-lg px-2 text-sm font-medium transition ${
+              active ? 'accent-bg' : ''
             }`}
           >
             {option.label}
@@ -123,10 +123,68 @@ export function Segmented<T extends string>({ value, options, onChange, ariaLabe
 
 export function EmptyState({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
   return (
-    <div className="surface-strong rounded-3xl px-5 py-8 text-center">
-      <p className="font-bold">{title}</p>
+    <div className="rounded-[20px] px-5 py-10 text-center">
+      <p className="font-semibold">{title}</p>
       <p className="hint-text mx-auto mt-1 max-w-xs text-sm leading-relaxed">{text}</p>
       {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
+    </div>
+  );
+}
+
+export function IconButton({
+  label,
+  onClick,
+  children,
+  className = '',
+  pressed,
+}: {
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+  className?: string;
+  pressed?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={pressed}
+      title={label}
+      onClick={() => {
+        hapticLight();
+        onClick();
+      }}
+      className={`surface flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function SectionHeader({
+  title,
+  actionLabel,
+  onAction,
+}: {
+  title: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <div className="mb-1 flex items-center justify-between gap-3">
+      <h2 className="text-[17px] font-semibold leading-tight">{title}</h2>
+      {actionLabel && onAction ? (
+        <button
+          type="button"
+          onClick={() => {
+            hapticLight();
+            onAction();
+          }}
+          className="accent-text flex min-h-9 shrink-0 items-center px-1 text-sm font-medium"
+        >
+          {actionLabel}
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -149,7 +207,7 @@ export function PrimaryButton({
         hapticLight();
         onClick?.();
       }}
-      className={`accent-bg inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold ${className}`}
+      className={`accent-bg inline-flex min-h-11 items-center justify-center gap-2 rounded-[14px] px-4 font-medium tracking-[-0.01em] ${className}`}
     >
       {children}
     </button>
