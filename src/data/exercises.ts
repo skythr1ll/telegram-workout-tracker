@@ -48,6 +48,7 @@ export function seedExercises(createdAt = new Date().toISOString()): Exercise[] 
     muscleGroup,
     inputType,
     archived: false,
+    favorite: false,
     builtin: true,
     createdAt,
   }));

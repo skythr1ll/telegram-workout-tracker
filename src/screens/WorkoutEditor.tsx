@@ -4,20 +4,35 @@ import {
   Copy,
   Flame,
   History,
+  Layers,
   Plus,
+  Save,
   Trash2,
 } from 'lucide-react';
 import { ExercisePicker } from '../components/ExercisePicker';
-import { ConfirmDialog, PrimaryButton } from '../components/ui';
+import { ConfirmDialog, Modal, PrimaryButton } from '../components/ui';
 import { loadLabel } from '../data/exercises';
-import { createId, latestWorkoutExercise, parseDecimal, parseReps } from '../lib/utils';
+import { createWorkoutFromTemplate, templateSetsTotal } from '../lib/templates';
+import { createId, formatDate, latestWorkoutExercise, parseDecimal, parseReps } from '../lib/utils';
 import { hapticLight } from '../lib/telegram';
-import type { Exercise, InputType, SetEntry, Workout, WorkoutExercise } from '../types';
+import type {
+  Exercise,
+  InputType,
+  SetEntry,
+  Workout,
+  WorkoutExercise,
+  WorkoutTemplate,
+} from '../types';
 
 interface WorkoutEditorProps {
   workout: Workout;
   exercises: Exercise[];
   workouts: Workout[];
+  templates: WorkoutTemplate[];
+  onToggleFavorite: (exerciseId: string) => void;
+  onSaveAsTemplate: (workout: Workout, name: string) => void;
+  onAppendTemplateExercises: (exercises: WorkoutExercise[]) => void;
+  onOpenTemplates: () => void;
   onUpdate: (workout: Workout) => void;
   onBack: () => void;
   onDelete: () => void;
@@ -136,9 +151,25 @@ function SetRow({
   );
 }
 
-export function WorkoutEditor({ workout, exercises, workouts, onUpdate, onBack, onDelete }: WorkoutEditorProps) {
+export function WorkoutEditor({
+  workout,
+  exercises,
+  workouts,
+  templates,
+  onToggleFavorite,
+  onSaveAsTemplate,
+  onAppendTemplateExercises,
+  onOpenTemplates,
+  onUpdate,
+  onBack,
+  onDelete,
+}: WorkoutEditorProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [confirm, setConfirm] = useState<ConfirmState>(null);
+  const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
+  const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
+  const [templateName, setTemplateName] = useState('');
+  const [templateNotice, setTemplateNotice] = useState('');
 
   const addedIds = useMemo(
     () => new Set(workout.exercises.map((exercise) => exercise.exerciseId)),
@@ -217,6 +248,39 @@ export function WorkoutEditor({ workout, exercises, workouts, onUpdate, onBack, 
     });
   };
 
+  const openSaveTemplate = () => {
+    hapticLight();
+    setTemplateName(`Тренировка ${formatDate(workout.date)}`);
+    setSaveTemplateOpen(true);
+  };
+
+  const saveAsTemplate = () => {
+    const name = templateName.trim();
+    if (!name || workout.exercises.length === 0) return;
+    onSaveAsTemplate(workout, name);
+    setSaveTemplateOpen(false);
+    setTemplateNotice(`Шаблон «${name}» сохранён.`);
+  };
+
+  const applyTemplate = (template: WorkoutTemplate) => {
+    const conversion = createWorkoutFromTemplate(template, exercises, workout.date);
+    const toAdd = conversion.workout.exercises.filter(
+      (exercise) => !addedIds.has(exercise.exerciseId),
+    );
+    const alreadyCount = conversion.workout.exercises.length - toAdd.length;
+    if (toAdd.length > 0) onAppendTemplateExercises(toAdd);
+
+    const parts: string[] = [];
+    if (toAdd.length > 0) parts.push(`Добавлено упражнений: ${toAdd.length}.`);
+    if (conversion.skipped.length > 0) {
+      parts.push(`Пропущено: ${conversion.skipped.map((item) => item.name).join(', ')}.`);
+    }
+    if (alreadyCount > 0) parts.push(`Уже в тренировке: ${alreadyCount}.`);
+    if (parts.length === 0) parts.push('В шаблоне нет доступных упражнений.');
+    setTemplateNotice(parts.join(' '));
+    setTemplatePickerOpen(false);
+  };
+
   return (
     <main className="mx-auto w-full max-w-md px-4 pb-10 pt-4">
       <header className="flex items-center gap-2">
@@ -257,7 +321,45 @@ export function WorkoutEditor({ workout, exercises, workouts, onUpdate, onBack, 
             placeholder="Самочувствие, заметки, планы…"
           />
         </label>
+
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={workout.exercises.length === 0}
+            onClick={openSaveTemplate}
+            className="surface flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-semibold disabled:opacity-45"
+          >
+            <Save size={17} /> Как шаблон
+          </button>
+          <button
+            type="button"
+            disabled={templates.length === 0}
+            onClick={() => {
+              hapticLight();
+              setTemplatePickerOpen(true);
+            }}
+            className="surface flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-semibold disabled:opacity-45"
+            title={templates.length === 0 ? 'Сначала создайте шаблон' : 'Добавить упражнения из шаблона'}
+          >
+            <Layers size={17} /> Из шаблона
+          </button>
+        </div>
+        {templates.length === 0 ? (
+          <button
+            type="button"
+            onClick={onOpenTemplates}
+            className="accent-text mt-2 min-h-9 w-full text-sm font-semibold"
+          >
+            Создать первый шаблон
+          </button>
+        ) : null}
       </section>
+
+      {templateNotice ? (
+        <p role="status" className="mt-3 rounded-xl bg-emerald-600/10 px-3 py-2 text-sm font-medium text-emerald-600">
+          {templateNotice}
+        </p>
+      ) : null}
 
       <div className="mt-5 space-y-4">
         {workout.exercises.length === 0 ? (
@@ -372,8 +474,62 @@ export function WorkoutEditor({ workout, exercises, workouts, onUpdate, onBack, 
           exercises={exercises}
           alreadyAddedIds={addedIds}
           onAdd={addExercises}
+          onToggleFavorite={onToggleFavorite}
           onClose={() => setPickerOpen(false)}
         />
+      ) : null}
+
+      {templatePickerOpen ? (
+        <Modal title="Добавить из шаблона" onClose={() => setTemplatePickerOpen(false)}>
+          <div className="space-y-2">
+            {templates.map((template) => (
+              <button
+                key={template.id}
+                type="button"
+                onClick={() => applyTemplate(template)}
+                className="surface-strong w-full rounded-2xl px-4 py-3 text-left"
+              >
+                <span className="block font-bold">{template.name}</span>
+                <span className="hint-text mt-0.5 block text-xs">
+                  {template.items.length} упражнений · {templateSetsTotal(template)} подходов
+                </span>
+              </button>
+            ))}
+          </div>
+          <p className="hint-text mt-3 text-center text-xs">
+            Уже добавленные и архивные упражнения будут пропущены.
+          </p>
+        </Modal>
+      ) : null}
+
+      {saveTemplateOpen ? (
+        <Modal title="Сохранить как шаблон" onClose={() => setSaveTemplateOpen(false)}>
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-semibold">Название шаблона</span>
+            <input
+              className="field"
+              value={templateName}
+              onChange={(event) => setTemplateName(event.target.value)}
+              placeholder="Например, Спина + бицепс"
+              aria-label="Название нового шаблона"
+              autoFocus
+            />
+          </label>
+          <p className="hint-text mt-3 text-sm leading-relaxed">
+            В шаблон попадут упражнения, порядок, количество подходов и разминочные отметки.
+            Повторения и вес заполняются в каждой тренировке заново.
+          </p>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setSaveTemplateOpen(false)}
+              className="surface min-h-11 rounded-xl px-4 font-semibold"
+            >
+              Отмена
+            </button>
+            <PrimaryButton onClick={saveAsTemplate}>Сохранить</PrimaryButton>
+          </div>
+        </Modal>
       ) : null}
 
       {confirm?.kind === 'exercise' ? (

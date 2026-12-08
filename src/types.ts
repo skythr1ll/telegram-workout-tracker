@@ -6,6 +6,7 @@ export interface Exercise {
   muscleGroup: string;
   inputType: InputType;
   archived: boolean;
+  favorite: boolean;
   builtin: boolean;
   createdAt: string;
 }
@@ -40,10 +41,39 @@ export interface Workout {
   updatedAt: string;
 }
 
+export interface TemplateItem {
+  exerciseId: string;
+  /** Number of planned sets (>= 1). Reps/load stay empty until a workout is created. */
+  setsCount: number;
+  /** Warmup flags, padded/truncated to setsCount during normalization. */
+  warmupFlags: boolean[];
+}
+
+export interface WorkoutTemplate {
+  id: string;
+  name: string;
+  comment: string;
+  items: TemplateItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BodyWeightEntry {
+  id: string;
+  /** Local date, yyyy-mm-dd. At most one entry per date. */
+  date: string;
+  weightKg: number;
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AppData {
   version: 1;
   exercises: Exercise[];
   workouts: Workout[];
+  templates: WorkoutTemplate[];
+  bodyWeights: BodyWeightEntry[];
 }
 
 export type Screen =
@@ -52,4 +82,7 @@ export type Screen =
   | { name: 'exercises' }
   | { name: 'settings' }
   | { name: 'workout'; workoutId: string }
-  | { name: 'exercise'; exerciseId: string };
+  | { name: 'exercise'; exerciseId: string }
+  | { name: 'templates' }
+  | { name: 'template'; templateId: string | null }
+  | { name: 'body-weight' };

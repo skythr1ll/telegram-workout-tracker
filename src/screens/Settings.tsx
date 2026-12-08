@@ -7,6 +7,8 @@ interface SettingsProps {
   workoutsCount: number;
   exercisesCount: number;
   archivedCount: number;
+  templatesCount: number;
+  bodyWeightsCount: number;
   onExport: () => void;
   onImportFile: (file: File) => void;
   onResetCatalog: () => void;
@@ -19,6 +21,8 @@ export function Settings({
   workoutsCount,
   exercisesCount,
   archivedCount,
+  templatesCount,
+  bodyWeightsCount,
   onExport,
   onImportFile,
   onResetCatalog,
@@ -51,12 +55,22 @@ export function Settings({
             <dd className="mt-1 text-xl font-bold">{archivedCount}</dd>
           </div>
         </dl>
+        <dl className="mt-4 grid grid-cols-2 gap-2 border-t border-current/10 pt-4 text-center">
+          <div>
+            <dt className="hint-text text-xs font-semibold uppercase tracking-wide">Шаблонов</dt>
+            <dd className="mt-1 text-xl font-bold">{templatesCount}</dd>
+          </div>
+          <div>
+            <dt className="hint-text text-xs font-semibold uppercase tracking-wide">Записей веса</dt>
+            <dd className="mt-1 text-xl font-bold">{bodyWeightsCount}</dd>
+          </div>
+        </dl>
       </section>
 
       <section className="surface-strong mt-3 rounded-3xl p-4">
         <h2 className="font-bold">Резервная копия</h2>
         <p className="hint-text mt-1 text-sm leading-relaxed">
-          Файл JSON содержит все тренировки и каталог упражнений, включая архивные записи.
+          Файл JSON содержит тренировки, каталог упражнений, избранное, шаблоны и записи веса тела, включая архивные упражнения.
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button
@@ -100,7 +114,8 @@ export function Settings({
         <h2 className="font-bold">Каталог упражнений</h2>
         <p className="hint-text mt-1 text-sm leading-relaxed">
           Восстанавливает начальный список из 24 упражнений. История тренировок сохранится, а добавленные вручную
-          упражнения исчезнут из каталога.
+          упражнения исчезнут из каталога; шаблоны с такими упражнениями будут их пропускать. Избранное для
+          начальных упражнений сохранится.
         </p>
         <button
           type="button"
@@ -130,8 +145,9 @@ export function Settings({
           <RotateCcw size={18} /> О приложении
         </h2>
         <p className="hint-text mt-1 text-sm leading-relaxed">
-          «Дневник тренировок» — персональный журнал упражнений, подходов, повторений, веса и плиток тренажёров.
-          В следующей версии можно будет добавить серверную синхронизацию и графики прогресса.
+          «Дневник тренировок» — персональный журнал упражнений, подходов, повторений, веса и плиток тренажёров,
+          с шаблонами тренировок, календарём и отслеживанием веса тела. В следующей версии можно будет добавить
+          серверную синхронизацию и графики прогресса по упражнениям.
         </p>
       </section>
 

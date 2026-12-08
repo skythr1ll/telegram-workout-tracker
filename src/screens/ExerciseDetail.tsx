@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Archive, ArchiveRestore, ChevronLeft, Pencil } from 'lucide-react';
+import { Archive, ArchiveRestore, ChevronLeft, Pencil, Star } from 'lucide-react';
 import { loadLabel } from '../data/exercises';
 import {
   exerciseVolume,
@@ -19,9 +19,17 @@ interface ExerciseDetailProps {
   onBack: () => void;
   onEdit: () => void;
   onToggleArchived: () => void;
+  onToggleFavorite: () => void;
 }
 
-export function ExerciseDetail({ exercise, workouts, onBack, onEdit, onToggleArchived }: ExerciseDetailProps) {
+export function ExerciseDetail({
+  exercise,
+  workouts,
+  onBack,
+  onEdit,
+  onToggleArchived,
+  onToggleFavorite,
+}: ExerciseDetailProps) {
   const entries = useMemo(() => {
     const result: { workout: Workout; exerciseName: string; sets: Workout['exercises'][number]['sets']; inputType: Workout['exercises'][number]['inputType']; volume: number; reps: number }[] = [];
     for (const workout of sortWorkoutsDesc(workouts)) {
@@ -104,7 +112,22 @@ export function ExerciseDetail({ exercise, workouts, onBack, onEdit, onToggleArc
         </div>
       </header>
 
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            hapticLight();
+            onToggleFavorite();
+          }}
+          aria-pressed={exercise.favorite}
+          className="surface flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-semibold"
+        >
+          <Star
+            size={17}
+            className={exercise.favorite ? 'fill-amber-400 text-amber-500' : 'hint-text'}
+          />
+          {exercise.favorite ? 'В избранном' : 'В избранное'}
+        </button>
         <button
           type="button"
           onClick={() => {
