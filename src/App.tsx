@@ -456,6 +456,7 @@ export default function App() {
       <Templates
         templates={data.templates}
         exercises={data.exercises}
+        onBackHome={() => setScreen({ name: 'home' })}
         onCreate={() => setScreen({ name: 'template', templateId: null })}
         onEdit={(templateId) => setScreen({ name: 'template', templateId })}
         onDuplicate={duplicateTemplate}
@@ -493,7 +494,12 @@ export default function App() {
       );
   } else if (screen.name === 'body-weight') {
     content = (
-      <BodyWeight entries={data.bodyWeights} onSave={saveBodyWeight} onDelete={deleteBodyWeight} />
+      <BodyWeight
+        entries={data.bodyWeights}
+        onBackHome={() => setScreen({ name: 'home' })}
+        onSave={saveBodyWeight}
+        onDelete={deleteBodyWeight}
+      />
     );
   } else if (screen.name === 'history') {
     content = (

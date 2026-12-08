@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Copy, Pencil, Play, Plus, Trash2 } from 'lucide-react';
+import { ChevronLeft, Copy, Pencil, Play, Plus, Trash2 } from 'lucide-react';
 import { ConfirmDialog, EmptyState, PrimaryButton } from '../components/ui';
 import { getSkippedTemplateItems, templateSetsTotal } from '../lib/templates';
 import { hapticLight } from '../lib/telegram';
@@ -8,6 +8,7 @@ import type { Exercise, WorkoutTemplate } from '../types';
 interface TemplatesProps {
   templates: WorkoutTemplate[];
   exercises: Exercise[];
+  onBackHome: () => void;
   onCreate: () => void;
   onEdit: (templateId: string) => void;
   onDuplicate: (template: WorkoutTemplate) => void;
@@ -18,6 +19,7 @@ interface TemplatesProps {
 export function Templates({
   templates,
   exercises,
+  onBackHome,
   onCreate,
   onEdit,
   onDuplicate,
@@ -55,8 +57,19 @@ export function Templates({
   return (
     <main className="mx-auto w-full max-w-md px-4 pb-28 pt-5">
       <header className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Шаблоны тренировок</h1>
+        <button
+          type="button"
+          onClick={() => {
+            hapticLight();
+            onBackHome();
+          }}
+          className="surface flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+          aria-label="Назад на главную"
+        >
+          <ChevronLeft size={22} />
+        </button>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-2xl font-bold">Шаблоны тренировок</h1>
           <p className="hint-text mt-1 text-sm">
             {templates.length === 0
               ? 'Программы для быстрого старта'

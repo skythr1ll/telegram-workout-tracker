@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pencil, Plus, Scale, Trash2 } from 'lucide-react';
+import { ChevronLeft, Pencil, Plus, Scale, Trash2 } from 'lucide-react';
 import { ConfirmDialog, EmptyState, Modal, PrimaryButton, Segmented } from '../components/ui';
 import {
   getBodyWeightStats,
@@ -15,6 +15,7 @@ type Period = '30' | '90' | '180' | 'all';
 
 interface BodyWeightProps {
   entries: BodyWeightEntry[];
+  onBackHome: () => void;
   onSave: (entry: BodyWeightEntry) => void;
   onDelete: (entryId: string) => void;
 }
@@ -115,7 +116,7 @@ function BodyWeightChart({ entries }: { entries: BodyWeightEntry[] }) {
   );
 }
 
-export function BodyWeight({ entries, onSave, onDelete }: BodyWeightProps) {
+export function BodyWeight({ entries, onBackHome, onSave, onDelete }: BodyWeightProps) {
   const today = todayISO();
   const [period, setPeriod] = useState<Period>('30');
   const [formEntry, setFormEntry] = useState<BodyWeightEntry | null | undefined>(undefined);
@@ -221,7 +222,18 @@ export function BodyWeight({ entries, onSave, onDelete }: BodyWeightProps) {
   return (
     <main className="mx-auto w-full max-w-md px-4 pb-28 pt-5">
       <header className="flex items-start justify-between gap-3">
-        <div>
+        <button
+          type="button"
+          onClick={() => {
+            hapticLight();
+            onBackHome();
+          }}
+          className="surface flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+          aria-label="Назад на главную"
+        >
+          <ChevronLeft size={22} />
+        </button>
+        <div className="min-w-0 flex-1">
           <h1 className="flex items-center gap-2 text-2xl font-bold">
             <Scale size={24} /> Вес тела
           </h1>
